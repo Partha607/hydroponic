@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farm OS Proposal | Studio Greens</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#01130e',
+                            panel: '#072e25',
+                            accent: '#00ffaa',
+                            text: '#eef7f1',
+                            muted: '#8fcdbc',
+                            blue: '#00bfff',
+                            amber: '#ffd000'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap');
+
+        body {
+            background-color: #01130e;
+            color: #eef7f1;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(7, 46, 37, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 170, 0.15);
+            border-radius: 1.5rem;
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.025));
+            border: 1px solid rgba(0, 255, 170, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 255, 170, 0.4);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .badge {
+            background: rgba(0, 255, 170, 0.1);
+            color: #00ffaa;
+            border: 1px solid rgba(0, 255, 170, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+        }
+
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hydroponic Theme Elements */
+        .hex-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='69.28203230275509' viewBox='0 0 40 69.28203230275509' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 17.3205081L20 5.77350269 0 17.3205081V40.4145188L20 51.9615242 40 40.4145188V17.3205081zm-2 39.2605136L20 66.9695195 2 56.5810217V19.6294982l18-10.3923048 18 10.3923048v36.9515235z' fill='rgba(0, 255, 170, 0.02)' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .water-pipe {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(0, 255, 170, 0.05);
+            z-index: 0;
+        }
+
+        .data-drip {
+            position: absolute;
+            top: -150px;
+            left: -1px;
+            width: 3px;
+            height: 150px;
+            background: linear-gradient(180deg, transparent, rgba(0, 255, 170, 0.8), rgba(255, 255, 255, 0.8));
+            border-radius: 4px;
+            animation: drip linear infinite;
+            filter: drop-shadow(0 0 8px rgba(0, 255, 170, 0.8));
+        }
+
+        @keyframes drip {
+            0% {
+                transform: translateY(-150px);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(110vh);
+                opacity: 0;
+            }
+        }
+
+        .drip-1 {
+            animation-duration: 4s;
+            animation-delay: 0s;
+        }
+
+        .drip-2 {
+            animation-duration: 5.5s;
+            animation-delay: 2s;
+        }
+
+        .drip-3 {
+            animation-duration: 4.8s;
+            animation-delay: 1s;
+        }
+
+        .drip-4 {
+            animation-duration: 6s;
+            animation-delay: 3.5s;
+        }
+
+        .drip-5 {
+            animation-duration: 5.2s;
+            animation-delay: 0.5s;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #01130e;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #072e25;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00ffaa;
+        }
+    </style>
+</head>
+
+<body class="relative">
+
+    <!-- Hydroponic Ambient Background -->
+    <div class="fixed inset-0 -z-10 bg-brand-dark overflow-hidden pointer-events-none">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(0,255,170,0.08),transparent_50%)]">
+        </div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(0,191,255,0.08),transparent_50%)]">
+        </div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(7,46,37,0.8),transparent_100%)]"></div>
+        <div class="absolute inset-0 hex-pattern"></div>
+
+        <div class="water-pipe" style="left: 15%;">
+            <div class="data-drip drip-1"></div>
+        </div>
+        <div class="water-pipe" style="left: 35%;">
+            <div class="data-drip drip-2"></div>
+        </div>
+        <div class="water-pipe" style="left: 65%;">
+            <div class="data-drip drip-3"></div>
+        </div>
+        <div class="water-pipe" style="left: 85%;">
+            <div class="data-drip drip-4"></div>
+        </div>
+        <div class="water-pipe" style="left: 50%; width: 2px; background: rgba(0, 191, 255, 0.05);">
+            <div class="data-drip drip-5"
+                style="background: linear-gradient(180deg, transparent, rgba(0, 191, 255, 0.8), #fff);"></div>
+        </div>
+    </div>
+
+    <!-- Fixed Header -->
+    <nav class="fixed w-full z-50 glass-panel border-b-0 rounded-none border-b border-brand-accent/20">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-leaf text-brand-accent text-2xl drop-shadow-[0_0_8px_rgba(0,255,170,0.5)]"></i>
+                <span class="font-bold text-xl tracking-wider">FarmOS<span class="text-brand-accent">.</span></span>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm font-semibold text-brand-muted">
+                <a href="#vision" class="hover:text-brand-accent transition-colors">The Vision</a>
+                <a href="#problem" class="hover:text-brand-accent transition-colors">The Assam Challenge</a>
+                <a href="#stack" class="hover:text-brand-accent transition-colors">Hardware Stack</a>
+                <a href="#software" class="hover:text-brand-accent transition-colors">Farm OS</a>
+                <a href="#investment" class="hover:text-brand-accent transition-colors">Investment</a>
+            </div>
+            <a href="#investment"
+                class="hidden md:inline-block bg-brand-accent text-brand-dark px-5 py-2 rounded-full font-bold text-sm hover:bg-white transition-colors">
+                View Proposal
+            </a>
+            <!-- Mobile Menu Toggle -->
+            <button id="mobile-menu-btn" class="md:hidden text-brand-accent text-2xl focus:outline-none">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-dark/95 backdrop-blur-xl border-t border-brand-accent/20 absolute w-full left-0 top-full flex-col p-6 gap-6 shadow-[0_20px_40px_rgba(0,0,0,0.5)] max-h-[85vh] overflow-y-auto">
+            <a href="#vision" class="mobile-link text-white font-bold text-lg hover:text-brand-accent border-b border-white/5 pb-2">The Vision</a>
+            <a href="#problem" class="mobile-link text-white font-bold text-lg hover:text-brand-accent border-b border-white/5 pb-2">The Assam Challenge</a>
+            <a href="#stack" class="mobile-link text-white font-bold text-lg hover:text-brand-accent border-b border-white/5 pb-2">Hardware Stack</a>
+            <a href="#software" class="mobile-link text-white font-bold text-lg hover:text-brand-accent border-b border-white/5 pb-2">Farm OS</a>
+            <a href="#investment" class="mobile-link text-white font-bold text-lg hover:text-brand-accent border-b border-white/5 pb-2">Investment</a>
+            <a href="#investment" class="mobile-link bg-brand-accent text-brand-dark px-5 py-3 rounded-full font-bold text-center mt-2">View Proposal</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="vision" class="min-h-screen flex items-center justify-center pt-24 pb-12 overflow-hidden relative">
+        <div class="max-w-6xl mx-auto px-4 md:px-6 text-center z-10 fade-in-up">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-brand-accent/30 bg-brand-panel/60 backdrop-blur-md text-brand-accent text-[10px] md:text-xs font-bold uppercase tracking-widest mb-6 shadow-[0_0_15px_rgba(0,255,170,0.1)]">
+                <span class="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-brand-accent animate-pulse shrink-0"></span>
+                <span class="text-left leading-tight">Prepared Exclusively for Studio Greens, Sualkuchi</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl md:text-7xl font-black mb-6 leading-tight tracking-tight drop-shadow-2xl">
+                You built the farm. <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-accent to-brand-blue block mt-2 md:mt-0">
+                    Now install the Profit System.
+                </span>
+            </h1>
+            <p class="text-lg sm:text-xl md:text-2xl text-brand-muted mb-10 max-w-4xl mx-auto leading-relaxed font-light">
+                This is not just a generic software dashboard. It is a complete <strong>Operating System</strong>
+                engineered specifically for Assam's climate, combining industrial IoT, worker accountability, and
+                direct-to-consumer sales to stop silent losses.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <span
+                    class="glass-panel px-6 py-3 rounded-full text-sm font-semibold border-white/10 hover:border-brand-accent/50 transition-colors cursor-default">Beat
+                    Brahmaputra Humidity</span>
+                <span
+                    class="glass-panel px-6 py-3 rounded-full text-sm font-semibold border-white/10 hover:border-brand-accent/50 transition-colors cursor-default">Less
+                    Avoidable Waste</span>
+                <span
+                    class="glass-panel px-6 py-3 rounded-full text-sm font-semibold border-white/10 hover:border-brand-accent/50 transition-colors cursor-default">Premium
+                    Subscription Sales</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#investment"
+                    class="bg-brand-accent text-brand-dark px-8 py-4 w-full sm:w-auto text-center rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-[0_0_30px_rgba(0,255,170,0.3)]">
+                    View Commercial Offer
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Problem: Operations, Local Climate & Commerce -->
+    <section id="problem" class="py-24 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 fade-in-up">
+                <span class="badge mb-4 inline-block shadow-[0_0_10px_rgba(0,255,170,0.2)]">The Local Bottleneck</span>
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-4 drop-shadow-lg">The Sualkuchi Challenge</h2>
+                <p class="text-brand-muted text-lg max-w-3xl mx-auto">Operating a high-tech farm in Assam brings extreme
+                    microclimate challenges. Without a localized nervous system, the farm relies entirely on human
+                    memory and reactive fixes.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Local Pain 1: Climate -->
+                <div
+                    class="glass-card p-8 rounded-3xl fade-in-up backdrop-blur-sm border-brand-blue/30 shadow-[0_0_20px_rgba(0,191,255,0.1)]">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-brand-blue/10 flex items-center justify-center text-brand-blue text-2xl mb-6 border border-brand-blue/20">
+                        <i class="fa-solid fa-cloud-rain"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">The Brahmaputra Microclimate</h3>
+                    <p class="text-brand-muted leading-relaxed mb-4 text-sm">
+                        Sualkuchi's proximity to the river means extreme humidity spikes and monsoon volatility. When
+                        humidity hits 85%+, plants stop transpiring, leading to invisible calcium deficiencies (tip
+                        burn). Manual exhaust fans aren't fast enough to regulate VPD (Vapor Pressure Deficit).
+                    </p>
+                    <div
+                        class="text-brand-blue font-bold text-sm bg-brand-dark/50 p-3 rounded-xl border border-brand-blue/20">
+                        Business Impact: Silent yield loss before visual symptoms appear.</div>
+                </div>
+
+                <!-- Pain 2: Nutrient Chemistry -->
+                <div class="glass-card p-8 rounded-3xl fade-in-up backdrop-blur-sm" style="transition-delay: 100ms;">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center text-red-400 text-2xl mb-6 border border-red-500/20">
+                        <i class="fa-solid fa-flask-vial"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Volatile Water Chemistry</h3>
+                    <p class="text-brand-muted leading-relaxed mb-4 text-sm">
+                        Rainwater ingress or sudden temperature drops alter your reservoir's pH and EC drastically.
+                        Plants experience micro-stress when out of the 5.5-6.5 pH window. Doing this manually twice a
+                        day leaves the farm vulnerable during the other 22 hours.
+                    </p>
+                    <div
+                        class="text-red-400 font-bold text-sm bg-brand-dark/50 p-3 rounded-xl border border-red-500/20">
+                        Business Impact: Stunted crop cycles and nutrient lockout.</div>
+                </div>
+
+                <!-- Pain 3: Labor -->
+                <div class="glass-card p-8 rounded-3xl fade-in-up backdrop-blur-sm" style="transition-delay: 200ms;">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-brand-accent/10 flex items-center justify-center text-brand-accent text-2xl mb-6 border border-brand-accent/20">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Labor Inconsistency</h3>
+                    <p class="text-brand-muted leading-relaxed mb-4 text-sm">
+                        Planting, dosing, cleaning, and packing are repetitive. If the owner is not physically present
+                        at Studio Greens, execution quality inevitably drops and human error increases. Memory is not a
+                        scalable business tool.
+                    </p>
+                    <div
+                        class="text-brand-accent font-bold text-sm bg-brand-dark/50 p-3 rounded-xl border border-brand-accent/20">
+                        Business Impact: High owner stress, avoidable physical waste.</div>
+                </div>
+
+                <!-- Pain 4: Pricing -->
+                <div class="glass-card p-8 rounded-3xl fade-in-up backdrop-blur-sm border-purple-500/30"
+                    style="transition-delay: 300ms;">
+                    <div
+                        class="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-400 text-2xl mb-6 border border-purple-500/20">
+                        <i class="fa-solid fa-boxes-packing"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Weak Pricing Power</h3>
+                    <p class="text-brand-muted leading-relaxed mb-4 text-sm">
+                        Without a direct-sales layer, the farm depends on irregular B2B buyers in Guwahati. You are
+                        growing premium, pesticide-free produce (worth ₹500+/kg retail) but realizing baseline farm-gate
+                        wholesale prices.
+                    </p>
+                    <div
+                        class="text-purple-400 font-bold text-sm bg-brand-dark/50 p-3 rounded-xl border border-purple-500/20">
+                        Business Impact: Leaving significant margin on the table.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Hardware Stack (Industrial IoT localized for Assam) -->
+    <section id="stack" class="py-24 bg-brand-panel/40 border-y border-brand-accent/20 relative z-10 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col lg:flex-row gap-16 items-center">
+                <div class="lg:w-1/2 fade-in-up">
+                    <span class="badge mb-4 inline-block">Layer 1: Resilient Field Hardware</span>
+                    <h2 class="text-3xl md:text-5xl font-extrabold mb-6">Built for Assam's Infrastructure</h2>
+                    <p class="text-brand-muted text-lg mb-8 leading-relaxed">
+                        We deploy a closed-loop control system built specifically to handle rural infrastructure
+                        realities. If the internet drops during a storm, your farm doesn't stop.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div
+                            class="flex gap-4 p-5 rounded-2xl bg-brand-dark/60 border border-brand-accent/20 hover:border-brand-accent/50 transition-colors">
+                            <div class="text-brand-accent text-2xl mt-1"><i
+                                    class="fa-solid fa-server drop-shadow-[0_0_8px_rgba(0,255,170,0.5)]"></i></div>
+                            <div>
+                                <h4 class="text-xl font-bold">Offline-Ready Edge Gateway</h4>
+                                <p class="text-brand-muted text-sm mt-2">A local Raspberry Pi processor ensures that
+                                    even during connectivity blackouts, your automated dosing and climate control keep
+                                    running flawlessly based on local parameters.</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex gap-4 p-5 rounded-2xl bg-brand-dark/60 border border-brand-blue/20 hover:border-brand-blue/50 transition-colors">
+                            <div class="text-brand-blue text-2xl mt-1"><i
+                                    class="fa-solid fa-temperature-arrow-up drop-shadow-[0_0_8px_rgba(0,191,255,0.5)]"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold">VPD & Climate Micro-Sensors</h4>
+                                <p class="text-brand-muted text-sm mt-2">Continuous calculation of Vapor Pressure
+                                    Deficit (VPD). When Sualkuchi's humidity spikes, the system instantly triggers
+                                    exhaust fans to maintain perfect plant transpiration.</p>
+                            </div>
+                        </div>
+                        <div
+                            class="flex gap-4 p-5 rounded-2xl bg-brand-dark/60 border border-purple-500/20 hover:border-purple-500/50 transition-colors">
+                            <div class="text-purple-400 text-2xl mt-1"><i
+                                    class="fa-solid fa-gears drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]"></i></div>
+                            <div>
+                                <h4 class="text-xl font-bold">Automated Actuation Hub</h4>
+                                <p class="text-brand-muted text-sm mt-2">Peristaltic dosing pumps for precision
+                                    nutrient/pH injection, plus smart industrial relays wired directly into your
+                                    existing exhaust fans and main pumps.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:w-1/2 w-full fade-in-up">
+                    <div class="glass-panel p-8 relative shadow-[0_0_40px_rgba(0,255,170,0.05)] border-brand-accent/30">
+                        <h3
+                            class="font-bold text-lg mb-6 text-center text-brand-accent uppercase tracking-widest drop-shadow-md">
+                            Resilient Architecture</h3>
+                        <div class="flex flex-col items-center gap-4 relative">
+                            <div class="absolute inset-0 bg-brand-accent/5 blur-[80px] rounded-full"></div>
+
+                            <div
+                                class="w-full bg-brand-dark border border-brand-accent/40 p-4 rounded-xl text-center font-mono text-sm text-brand-accent shadow-[0_0_15px_rgba(0,255,170,0.1)] relative z-10">
+                                [ Cloud Dashboard & Alerts ]
+                            </div>
+                            <div
+                                class="h-8 border-l-2 border-dashed border-brand-accent/60 animate-pulse relative z-10">
+                                <span
+                                    class="absolute top-1/2 left-2 text-[10px] text-brand-muted whitespace-nowrap bg-brand-dark px-1">Internet
+                                    Dependant</span>
+                            </div>
+                            <div
+                                class="w-full bg-gradient-to-r from-brand-dark to-[#051c16] border-2 border-brand-blue/60 p-4 rounded-xl text-center font-bold text-white shadow-[0_0_20px_rgba(0,191,255,0.2)] relative z-10">
+                                <i class="fa-solid fa-lock text-brand-blue mr-2"></i> Local Edge Gateway (Offline
+                                Capable)
+                            </div>
+                            <div class="flex w-full justify-center">
+                                <div
+                                    class="w-1/2 h-8 border-r-2 border-t-2 border-solid border-brand-blue/40 rounded-tr-xl">
+                                </div>
+                                <div
+                                    class="w-1/2 h-8 border-l-2 border-t-2 border-solid border-brand-blue/40 rounded-tl-xl">
+                                </div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row w-full gap-4 relative z-10">
+                                <div
+                                    class="w-full sm:w-1/2 bg-brand-dark/80 border border-brand-accent/30 p-4 rounded-xl text-center text-xs hover:bg-brand-panel/50 transition-colors">
+                                    <div class="font-bold mb-1 text-white">ESP32 Sensor Nodes</div>
+                                    <div class="text-brand-muted">pH, EC, DO, VPD Matrix</div>
+                                </div>
+                                <div
+                                    class="w-full sm:w-1/2 bg-brand-dark/80 border border-purple-500/30 p-4 rounded-xl text-center text-xs hover:bg-brand-panel/50 transition-colors">
+                                    <div class="font-bold mb-1 text-white">Actuation Relays</div>
+                                    <div class="text-brand-muted">Dosing Pumps, Fans</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Software OS (Business layer) -->
+    <section id="software" class="py-24 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 fade-in-up">
+                <span class="badge mb-4 inline-block">Layer 2: Cloud & Commerce</span>
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-4 drop-shadow-lg">The Complete Farm OS</h2>
+                <p class="text-brand-muted text-lg max-w-2xl mx-auto">Hardware captures data; software captures profit.
+                    We digitize your workers and open premium direct-to-consumer sales channels across Assam.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card p-6 rounded-2xl fade-in-up backdrop-blur-md">
+                    <div class="text-3xl mb-4 drop-shadow-md">📱</div>
+                    <h3 class="text-xl font-bold mb-2">Worker App</h3>
+                    <p class="text-sm text-brand-muted">Digital task lists, photo proof of planting/cleaning, and
+                        completion tracking. Less dependence on memory.</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl fade-in-up backdrop-blur-md" style="transition-delay: 100ms;">
+                    <div class="text-3xl mb-4 drop-shadow-md">📊</div>
+                    <h3 class="text-xl font-bold mb-2">Control Dashboard</h3>
+                    <p class="text-sm text-brand-muted">Batch tracking, expected harvests, and real-time live sensor
+                        data from Sualkuchi on your phone, anywhere in the world.</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl fade-in-up backdrop-blur-md" style="transition-delay: 200ms;">
+                    <div class="text-3xl mb-4 drop-shadow-md">🛒</div>
+                    <h3 class="text-xl font-bold mb-2">Subscription Sales</h3>
+                    <p class="text-sm text-brand-muted">Route premium harvests to direct B2C weekly boxes in Guwahati.
+                        Increase realization from ₹300/kg to ₹600+/kg.</p>
+                </div>
+                <div class="glass-card p-6 rounded-2xl fade-in-up backdrop-blur-md" style="transition-delay: 300ms;">
+                    <div class="text-3xl mb-4 drop-shadow-md">🚨</div>
+                    <h3 class="text-xl font-bold mb-2">WhatsApp Alerts</h3>
+                    <p class="text-sm text-brand-muted">Instant notifications for pH spikes, pump failures, or missed
+                        worker tasks before crops are damaged.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI & Value Creation -->
+    <section class="py-24 bg-brand-panel/30 border-y border-brand-blue/10 relative z-10 backdrop-blur-sm">
+        <div class="max-w-5xl mx-auto px-6">
+            <div
+                class="glass-panel p-8 md:p-12 text-center fade-in-up border-brand-accent/20 shadow-[0_0_50px_rgba(0,255,170,0.05)] relative overflow-hidden">
+                <div
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-brand-accent/5 blur-[100px] -z-10">
+                </div>
+
+                <h2 class="text-3xl font-bold mb-8">Expected ROI & Value Creation</h2>
+                <div class="grid md:grid-cols-3 gap-8 relative z-10">
+                    <div class="bg-brand-dark/40 p-6 rounded-2xl border border-white/5">
+                        <div
+                            class="text-4xl font-black text-brand-accent mb-2 drop-shadow-[0_0_8px_rgba(0,255,170,0.4)]">
+                            +4% to 8%</div>
+                        <div class="font-bold text-lg mb-1">More Sellable Yield</div>
+                        <div class="text-sm text-brand-muted">Beating the humidity and precise pH/EC correction prevents
+                            silent growing errors.</div>
+                    </div>
+                    <div class="bg-brand-dark/40 p-6 rounded-2xl border border-white/5">
+                        <div class="text-4xl font-black text-brand-blue mb-2 drop-shadow-[0_0_8px_rgba(0,191,255,0.4)]">
+                            -5 pts</div>
+                        <div class="font-bold text-lg mb-1">Lower Avoidable Loss</div>
+                        <div class="text-sm text-brand-muted">Worker task tracking and anomaly alerts reduce preventable
+                            crop slippage.</div>
+                    </div>
+                    <div class="bg-brand-dark/40 p-6 rounded-2xl border border-white/5">
+                        <div
+                            class="text-4xl font-black text-brand-amber mb-2 drop-shadow-[0_0_8px_rgba(255,208,0,0.4)]">
+                            +₹150/kg</div>
+                        <div class="font-bold text-lg mb-1">Price Uplift</div>
+                        <div class="text-sm text-brand-muted">Routing just 20% of volume into the Farm OS subscription
+                            engine lifts total margins.</div>
+                    </div>
+                </div>
+                <div class="mt-12 pt-8 border-t border-brand-accent/20 text-xl font-light inline-block px-8">
+                    Target Payback Period: <strong class="text-white font-bold tracking-wide">8 to 10 months</strong>.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Full Feature Suite -->
+    <section id="features"
+        class="py-24 relative z-10 bg-brand-dark/80 backdrop-blur-md border-t border-brand-accent/10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 fade-in-up">
+                <span class="badge mb-4 inline-block shadow-[0_0_10px_rgba(0,255,170,0.2)]">Capabilities Matrix</span>
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-4 drop-shadow-lg">The Complete Feature Suite</h2>
+                <p class="text-brand-muted text-lg max-w-3xl mx-auto">Everything you need to run, scale, and profit from
+                    Studio Greens, categorized into four powerful pillars.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Pillar 1 -->
+                <div
+                    class="bg-brand-panel/30 border border-brand-accent/20 p-6 rounded-3xl fade-in-up hover:border-brand-accent/50 transition-colors">
+                    <div class="text-brand-accent text-3xl mb-4"><i class="fa-solid fa-microchip"></i></div>
+                    <h3 class="text-xl font-bold mb-4 text-white">1. Hardware & Automation</h3>
+                    <ul class="space-y-3 text-sm text-brand-muted">
+                        <li class="flex items-start"><i
+                                class="fa-solid fa-check text-brand-accent mt-1 mr-2 text-xs"></i> Continuous pH, EC,
+                            Temp, DO & VPD tracking.</li>
+                        <li class="flex items-start"><i
+                                class="fa-solid fa-check text-brand-accent mt-1 mr-2 text-xs"></i> Offline-capable Edge
+                            Gateway (Monsoon safe).</li>
+                        <li class="flex items-start"><i
+                                class="fa-solid fa-check text-brand-accent mt-1 mr-2 text-xs"></i> Auto-dosing pumps
+                            (Nutrients A/B + pH control).</li>
+                        <li class="flex items-start"><i
+                                class="fa-solid fa-check text-brand-accent mt-1 mr-2 text-xs"></i> Smart relay climate
+                            control (auto-exhaust/fans).</li>
+                    </ul>
+                </div>
+
+                <!-- Pillar 2 -->
+                <div class="bg-brand-panel/30 border border-brand-blue/20 p-6 rounded-3xl fade-in-up hover:border-brand-blue/50 transition-colors"
+                    style="transition-delay: 100ms;">
+                    <div class="text-brand-blue text-3xl mb-4"><i class="fa-solid fa-clipboard-user"></i></div>
+                    <h3 class="text-xl font-bold mb-4 text-white">2. Worker Accountability</h3>
+                    <ul class="space-y-3 text-sm text-brand-muted">
+                        <li class="flex items-start"><i class="fa-solid fa-check text-brand-blue mt-1 mr-2 text-xs"></i>
+                            Digital daily task lists (planting, harvesting).</li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-brand-blue mt-1 mr-2 text-xs"></i>
+                            Photo-proof validation for SOP compliance.</li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-brand-blue mt-1 mr-2 text-xs"></i>
+                            Supervisor dashboard for missed-task flags.</li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-brand-blue mt-1 mr-2 text-xs"></i>
+                            Batch-wise crop cycle mapping & tracing.</li>
+                    </ul>
+                </div>
+
+                <!-- Pillar 3 -->
+                <div class="bg-brand-panel/30 border border-purple-500/20 p-6 rounded-3xl fade-in-up hover:border-purple-500/50 transition-colors"
+                    style="transition-delay: 200ms;">
+                    <div class="text-purple-400 text-3xl mb-4"><i class="fa-solid fa-store"></i></div>
+                    <h3 class="text-xl font-bold mb-4 text-white">3. Commerce & Revenue</h3>
+                    <ul class="space-y-3 text-sm text-brand-muted">
+                        <li class="flex items-start"><i class="fa-solid fa-check text-purple-400 mt-1 mr-2 text-xs"></i>
+                            Harvest yield forecasting (7-14 day window).</li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-purple-400 mt-1 mr-2 text-xs"></i>
+                            B2C Subscription builder (Weekly Guwahati boxes).</li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-purple-400 mt-1 mr-2 text-xs"></i>
+                            B2B wholesale order & invoice management.</li>
+                        <li class="flex items-start"><i class="fa-solid fa-check text-purple-400 mt-1 mr-2 text-xs"></i>
+                            Price realization & profit-margin tracking.</li>
+                    </ul>
+                </div>
+
+                <!-- Pillar 4 -->
+                <div class="bg-brand-panel/30 border border-brand-amber/20 p-6 rounded-3xl fade-in-up hover:border-brand-amber/50 transition-colors"
+                    style="transition-delay: 300ms;">
+                    <div class="text-brand-amber text-3xl mb-4"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3 class="text-xl font-bold mb-4 text-white">4. Cloud Intelligence</h3>
+                    <ul class="space-y-3 text-sm text-brand-muted">
+                        <li class="flex items-start"><i
+                                class="fa-solid fa-check text-brand-amber mt-1 mr-2 text-xs"></i> 24/7 WhatsApp anomaly
+                            alerts (pH spikes/drops).</li>
+                        <li class="flex items-start"><i
+                                class="fa-solid fa-check text-brand-amber mt-1 mr-2 text-xs"></i> Real-time multi-zone
+                            microclimate dashboard.</li>
+                        <li class="flex items-start"><i
+                                class="fa-solid fa-check text-brand-amber mt-1 mr-2 text-xs"></i> Historical trend
+                            mapping to optimize next cycles.</li>
+                        <li class="flex items-start"><i
+                                class="fa-solid fa-check text-brand-amber mt-1 mr-2 text-xs"></i> AI Vision integration
+                            ready (Disease detection).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Investment / Pricing Strategy -->
+    <section id="investment" class="py-24 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 fade-in-up">
+                <span class="badge mb-4 inline-block">Commercial Structure</span>
+                <h2 class="text-3xl md:text-5xl font-extrabold mb-4 drop-shadow-lg">Strategic Investment</h2>
+                <p class="text-brand-muted text-lg max-w-2xl mx-auto">Choose the tier that fits your current operational
+                    needs. Each tier unlocks specific modules from the Feature Suite.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Tier 1 -->
+                <div class="glass-card p-8 rounded-3xl flex flex-col relative fade-in-up backdrop-blur-md">
+                    <h3 class="text-2xl font-bold text-white mb-2">Core Ops</h3>
+                    <p class="text-brand-muted text-sm mb-6 h-10">Essential visibility & worker tracking. Best for
+                        stabilizing operations.</p>
+                    <div class="mb-6 bg-brand-dark/50 p-4 rounded-2xl border border-white/5">
+                        <span class="text-4xl font-black text-white">₹ 1.85L</span>
+                        <span class="text-brand-muted text-sm block mt-1">+ ₹ 5,000 / month</span>
+                    </div>
+                    <ul class="space-y-4 text-sm text-brand-muted mb-8 flex-grow">
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/10 flex items-center justify-center mr-3 border border-brand-accent/20">
+                                <i class="fa-solid fa-check text-brand-accent text-xs"></i>
+                            </div> ESP32 Field Nodes +
+                            Sensors (pH, EC, Temp)
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/10 flex items-center justify-center mr-3 border border-brand-accent/20">
+                                <i class="fa-solid fa-check text-brand-accent text-xs"></i>
+                            </div> Worker Task App &
+                            Photo Proof
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/10 flex items-center justify-center mr-3 border border-brand-accent/20">
+                                <i class="fa-solid fa-check text-brand-accent text-xs"></i>
+                            </div> Basic Owner Dashboard
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/10 flex items-center justify-center mr-3 border border-brand-accent/20">
+                                <i class="fa-solid fa-check text-brand-accent text-xs"></i>
+                            </div> Daily WhatsApp
+                            Summaries
+                        </li>
+                        <li class="flex items-center opacity-50">
+                            <div
+                                class="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center mr-3 border border-white/10">
+                                <i class="fa-solid fa-xmark text-white text-xs"></i>
+                            </div> <span class="line-through">Automated Dosing & Commerce</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Tier 2 (Featured) -->
+                <div class="glass-card p-8 rounded-3xl flex flex-col relative border-brand-accent transform md:-translate-y-4 shadow-[0_15px_40px_rgba(0,255,170,0.15)] fade-in-up backdrop-blur-md"
+                    style="transition-delay: 100ms; background: linear-gradient(180deg, rgba(0, 255, 170, 0.08), rgba(7, 46, 37, 0.6));">
+                    <div class="absolute top-0 right-8 transform -translate-y-1/2">
+                        <span
+                            class="bg-brand-accent text-brand-dark px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest shadow-[0_0_10px_rgba(0,255,170,0.5)]">Recommended</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-brand-accent mb-2 drop-shadow-[0_0_5px_rgba(0,255,170,0.3)]">
+                        Growth & Commerce</h3>
+                    <p class="text-brand-muted text-sm mb-6 h-10">Full offline hardware automation + B2C sales engine.
+                    </p>
+                    <div class="mb-6 bg-[#021812] p-4 rounded-2xl border border-brand-accent/20">
+                        <span class="text-4xl font-black text-white">₹ 3.85L</span>
+                        <span class="text-brand-muted text-sm block mt-1">+ ₹ 7,000 / month</span>
+                    </div>
+                    <ul class="space-y-4 text-sm text-brand-muted mb-8 flex-grow">
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/20 flex items-center justify-center mr-3 border border-brand-accent/50">
+                                <i
+                                    class="fa-solid fa-check text-brand-accent text-xs drop-shadow-[0_0_2px_rgba(0,255,170,1)]"></i>
+                            </div> <strong class="text-white">Everything in Core Ops</strong>
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/20 flex items-center justify-center mr-3 border border-brand-accent/50">
+                                <i class="fa-solid fa-check text-brand-accent text-xs"></i>
+                            </div> Offline Edge Gateway
+                            (Monsoon safe)
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/20 flex items-center justify-center mr-3 border border-brand-accent/50">
+                                <i class="fa-solid fa-check text-brand-accent text-xs"></i>
+                            </div> Auto-Dosing Pumps +
+                            VPD/DO Sensors
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/20 flex items-center justify-center mr-3 border border-brand-accent/50">
+                                <i class="fa-solid fa-check text-brand-accent text-xs"></i>
+                            </div> <strong class="text-brand-accent">B2C Subscription Sales Engine</strong>
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-accent/20 flex items-center justify-center mr-3 border border-brand-accent/50">
+                                <i class="fa-solid fa-check text-brand-accent text-xs"></i>
+                            </div> Instant WhatsApp
+                            Anomaly Alerts
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Tier 3 -->
+                <div class="glass-card p-8 rounded-3xl flex flex-col relative fade-in-up backdrop-blur-md border-brand-blue/20"
+                    style="transition-delay: 200ms;">
+                    <h3 class="text-2xl font-bold text-white mb-2">Control Tower</h3>
+                    <p class="text-brand-muted text-sm mb-6 h-10">Industrial automation & AI for large-scale operations.
+                    </p>
+                    <div class="mb-6 bg-brand-dark/50 p-4 rounded-2xl border border-white/5">
+                        <span class="text-4xl font-black text-white">₹ 5.50L</span>
+                        <span class="text-brand-muted text-sm block mt-1">+ ₹ 10,000 / month</span>
+                    </div>
+                    <ul class="space-y-4 text-sm text-brand-muted mb-8 flex-grow">
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-blue/10 flex items-center justify-center mr-3 border border-brand-blue/30">
+                                <i class="fa-solid fa-check text-brand-blue text-xs"></i>
+                            </div> <strong class="text-white">Everything in Growth</strong>
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-blue/10 flex items-center justify-center mr-3 border border-brand-blue/30">
+                                <i class="fa-solid fa-check text-brand-blue text-xs"></i>
+                            </div> Redundant Industrial
+                            Probes
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-blue/10 flex items-center justify-center mr-3 border border-brand-blue/30">
+                                <i class="fa-solid fa-check text-brand-blue text-xs"></i>
+                            </div> High-Power Relays
+                            (Auto-Climate Control)
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-blue/10 flex items-center justify-center mr-3 border border-brand-blue/30">
+                                <i class="fa-solid fa-check text-brand-blue text-xs"></i>
+                            </div> Advanced AI Crop Vision
+                            (Disease Check)
+                        </li>
+                        <li class="flex items-center">
+                            <div
+                                class="w-6 h-6 rounded-full bg-brand-blue/10 flex items-center justify-center mr-3 border border-brand-blue/30">
+                                <i class="fa-solid fa-check text-brand-blue text-xs"></i>
+                            </div> Custom ERP / Accounting
+                            Integration
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-16 text-center fade-in-up">
+                <p
+                    class="text-brand-muted mb-8 bg-brand-panel/40 inline-block px-6 py-3 rounded-xl border border-white/5">
+                    All setups include hardware sourcing, custom Farm OS deployment, API configuration, and on-site
+                    training for your staff in Sualkuchi.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / CTA -->
+    <footer class="bg-brand-dark/80 backdrop-blur-xl border-t border-brand-accent/20 py-16 relative z-10">
+        <div class="max-w-4xl mx-auto px-6 text-center fade-in-up">
+            <h2 class="text-3xl font-bold mb-6 drop-shadow-md">Ready to install the Profit System?</h2>
+            <p class="text-brand-muted mb-8 text-lg">We recommend starting with the <strong
+                    class="text-brand-accent">Growth & Commerce Plan</strong>. Let's map out the crop cycles and sensor
+                placement in Sualkuchi this week.</p>
+            <button onclick="alert('Proposal accepted! Moving to contract phase.')"
+                class="bg-brand-accent text-brand-dark px-10 py-4 rounded-full font-bold text-lg hover:bg-white transition-all shadow-[0_0_20px_rgba(0,255,170,0.4)] hover:shadow-[0_0_30px_rgba(0,255,170,0.6)] hover:scale-105">
+                Approve Proposal & Schedule Launch
+            </button>
+            <p class="mt-12 text-xs text-brand-muted/50 font-mono tracking-widest uppercase">Strictly Confidential •
+                Custom engineered for Maa Kameshwari Agro Products LLP</p>
+        </div>
+    </footer>
+
+    <!-- Intersection Observer for Animations -->
+    <script>
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Mobile Menu JavaScript
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        
+        if (mobileBtn && mobileMenu) {
+            mobileBtn.addEventListener('click', () => {
+                if (mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.remove('hidden');
+                    mobileMenu.classList.add('flex');
+                    const icon = mobileBtn.querySelector('i');
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-xmark');
+                } else {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenu.classList.remove('flex');
+                    const icon = mobileBtn.querySelector('i');
+                    icon.classList.remove('fa-xmark');
+                    icon.classList.add('fa-bars');
+                }
+            });
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenu.classList.remove('flex');
+                    const icon = mobileBtn.querySelector('i');
+                    icon.classList.remove('fa-xmark');
+                    icon.classList.add('fa-bars');
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>
